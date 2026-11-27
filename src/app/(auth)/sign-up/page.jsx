@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { signUp } from "@/lib/auth-client";
 import {
   Button,
@@ -14,28 +15,31 @@ import {
 } from "@heroui/react";
 
 const SignUpform = () => {
+    const router = useRouter();
     const onSubmit = async (e) => {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    const data = {};
-    // Convert FormData to plain object
-    formData.forEach((value, key) => {
-      data[key] = value.toString();
-    });
-    const { error } = await signUp.email({
-      name: data.name,
-      email: data.email,
-      password: data.password,
-      callbackURL: "/",
-    });
+      e.preventDefault();
+      const formData = new FormData(e.currentTarget);
 
-    if (error) {
-      alert(error.message || "Unable to create your account.");
-      return;
-    }
+      try {
+        const { error } = await signUp.email({
+          name: String(formData.get("name") || "").trim(),
+          email: String(formData.get("email") || "").trim(),
+          password: String(formData.get("password") || ""),
+          callbackURL: "/",
+        });
 
-    alert("Account created. Check your email for the verification link before signing in.");
-  };
+        if (error) {
+          alert(error.message || "Unable to create your account.");
+          return;
+        }
+
+        alert("Account created. Check your email for the verification link, then sign in.");
+        router.replace("/");
+        router.refresh();
+      } catch (error) {
+        alert(error.message || "Unable to create your account. Please try again.");
+      }
+    };
 
     return (
         <div className="flex justify-center">

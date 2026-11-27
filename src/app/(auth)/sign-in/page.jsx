@@ -1,37 +1,40 @@
 "use client";
 import React from 'react';
+import { useRouter } from 'next/navigation';
 import {Button, Description, FieldError, Form, Input, Label, TextField} from "@heroui/react";
 import { authClient } from '@/lib/auth-client';
 
 const SignInPage = () => {
+    const router = useRouter();
 
-    const onSubmit = async(e) => {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    const data = {};
-    // Convert FormData to plain object
-    formData.forEach((value, key) => {
-      data[key] = value.toString();
-    });
+    const onSubmit = async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.currentTarget);
+      const email = String(formData.get("email") || "").trim();
+      const password = String(formData.get("password") || "");
 
+      try {
+        const { error } = await authClient.signIn.email({ email, password, callbackURL: "/" });
+        if (error) {
+          alert(error.message || "Unable to sign in.");
+          return;
+        }
 
-const { data:signInData, error } = await authClient.signIn.email({
-    email: data.email, // required, The email address of the user.
-    password: data.password, // required, The password of the user. It should be at least 8 characters long and max 128 by default.
-    callbackURL: "/", // An optional URL to redirect to after the user signs in. (optional)
-});
-
-if (error) {
-  alert(error.message || "Unable to sign in.");
-}
-
-};
+        router.replace("/");
+        router.refresh();
+      } catch (error) {
+        alert(error.message || "Unable to sign in. Please try again.");
+      }
+    };
 
 
 const login = async () => {
-  const data = await authClient.signIn.social({
-    provider: "google",
-  });
+  try {
+    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: "/" });
+    if (error) alert(error.message || "Unable to sign in with Google.");
+  } catch (error) {
+    alert(error.message || "Unable to sign in with Google. Please try again.");
+  }
 };
 
 
@@ -86,7 +89,7 @@ const login = async () => {
           Reset
         </Button>
       </div>
-      <Button onClick={login}>Google Sign In</Button>
+      <Button type="button" onClick={login}>Google Sign In</Button>
     </Form>
 
         </div>
