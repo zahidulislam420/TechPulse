@@ -29,14 +29,12 @@ const SignUpform = () => {
       callbackURL: "/",
     });
 
-    console.log(data)
-
     if (error) {
       alert(error.message || "Unable to create your account.");
       return;
     }
 
-    alert("Account created successfully!");
+    alert("Account created. Check your email for the verification link before signing in.");
   };
 
     return (

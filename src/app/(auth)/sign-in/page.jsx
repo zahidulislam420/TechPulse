@@ -21,7 +21,9 @@ const { data:signInData, error } = await authClient.signIn.email({
     callbackURL: "/", // An optional URL to redirect to after the user signs in. (optional)
 });
 
-console.log(data, error);
+if (error) {
+  alert(error.message || "Unable to sign in.");
+}
 
 };
 
